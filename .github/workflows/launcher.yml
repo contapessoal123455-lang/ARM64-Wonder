@@ -50,8 +50,17 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: '4'
         run: bash android/build_apk.sh --game wonder
 
-      - uses: actions/upload-artifact@v4
+      - name: Separar o APK
+        run: |
+          APK=private/wonder/apk/wonder.apk
+          if [ ! -f "$APK" ]; then
+            APK=$(find . -name '*.apk' -printf '%T@ %p\n' | sort -rn | head -n 1 | cut -d' ' -f2-)
+          fi
+          test -n "$APK"
+          cp "$APK" wonder-launcher.apk
+
+      - uses: actions/upload-artifact@v7
         with:
-          name: wonder-launcher
-          path: '**/*.apk'
+          path: wonder-launcher.apk
+          archive: false
           if-no-files-found: error
